@@ -115,18 +115,36 @@ def parse_workbook(excel_path: str) -> dict:
             continue
         dates_seen.add(date_str)
 
-        # Pad row to 10 columns safely
-        row = row + [None] * max(0, 10 - len(row))
-        dt_obj = datetime.datetime.strptime(date_str, "%Y-%m-%d").date()
-        day_name = clean_str(row[1]) or dt_obj.strftime("%A")
-        fy_week = clean_str(row[2]) or compute_fy_week(date_str)
-        shift_4am = clean_str(row[3])
-        shift_1pm = clean_str(row[4])
-        shift_7pm = clean_str(row[5])
-        week_off = clean_str(row[6])
-        on_leave = clean_str(row[7])
-        holiday = clean_str(row[8])
-        comments = clean_str(row[9])
+        # Detect 11-column (with Offshore_Lead) vs legacy 10-column Schedule layout
+        headers_row1 = [clean_str(c.value).lower() for c in ws_sched[1]]
+        has_lead_col = any("lead" in h for h in headers_row1)
+
+        if has_lead_col:
+            row = row + [None] * max(0, 11 - len(row))
+            dt_obj = datetime.datetime.strptime(date_str, "%Y-%m-%d").date()
+            day_name = clean_str(row[1]) or dt_obj.strftime("%A")
+            fy_week = clean_str(row[2]) or compute_fy_week(date_str)
+            shift_4am = clean_str(row[3])
+            shift_1pm = clean_str(row[4])
+            shift_7pm = clean_str(row[5])
+            week_off = clean_str(row[6])
+            offshore_lead = clean_str(row[7])
+            on_leave = clean_str(row[8])
+            holiday = clean_str(row[9])
+            comments = clean_str(row[10])
+        else:
+            row = row + [None] * max(0, 10 - len(row))
+            dt_obj = datetime.datetime.strptime(date_str, "%Y-%m-%d").date()
+            day_name = clean_str(row[1]) or dt_obj.strftime("%A")
+            fy_week = clean_str(row[2]) or compute_fy_week(date_str)
+            shift_4am = clean_str(row[3])
+            shift_1pm = clean_str(row[4])
+            shift_7pm = clean_str(row[5])
+            week_off = clean_str(row[6])
+            offshore_lead = ""
+            on_leave = clean_str(row[7])
+            holiday = clean_str(row[8])
+            comments = clean_str(row[9])
 
         # Validation checks
         if not shift_4am:
@@ -144,6 +162,7 @@ def parse_workbook(excel_path: str) -> dict:
             "shift_1pm_10pm": shift_1pm,
             "shift_7pm_4am": shift_7pm,
             "week_off": week_off,
+            "offshore_lead": offshore_lead,
             "on_leave": on_leave,
             "holiday": holiday,
             "comments": comments,
@@ -275,6 +294,7 @@ def build_sql_script(data: dict) -> str:
         "    [Shift_1PM_10PM] NVARCHAR(300) NULL,",
         "    [Shift_7PM_4AM] NVARCHAR(300) NULL,",
         "    [Week_Off] NVARCHAR(300) NULL,",
+        "    [Offshore_Lead] NVARCHAR(300) NULL,",
         "    [On_Leave] NVARCHAR(300) NULL,",
         "    [Holiday] NVARCHAR(200) NULL,",
         "    [Comments] NVARCHAR(1000) NULL",
@@ -285,10 +305,10 @@ def build_sql_script(data: dict) -> str:
     for row in data["schedule"]:
         lines.append(
             "INSERT INTO [Roster_FY2027] "
-            "([Date], [Day], [FY_Week], [Shift_4AM_1PM], [Shift_1PM_10PM], [Shift_7PM_4AM], [Week_Off], [On_Leave], [Holiday], [Comments]) VALUES ("
+            "([Date], [Day], [FY_Week], [Shift_4AM_1PM], [Shift_1PM_10PM], [Shift_7PM_4AM], [Week_Off], [Offshore_Lead], [On_Leave], [Holiday], [Comments]) VALUES ("
             f"{sql_escape(row['date'])}, {sql_escape(row['day'])}, {sql_escape(row['fy_week'])}, "
             f"{sql_escape(row['shift_4am_1pm'])}, {sql_escape(row['shift_1pm_10pm'])}, {sql_escape(row['shift_7pm_4am'])}, "
-            f"{sql_escape(row['week_off'])}, {sql_escape(row['on_leave'])}, {sql_escape(row['holiday'])}, {sql_escape(row['comments'])});"
+            f"{sql_escape(row['week_off'])}, {sql_escape(row.get('offshore_lead', ''))}, {sql_escape(row['on_leave'])}, {sql_escape(row['holiday'])}, {sql_escape(row['comments'])});"
         )
 
     lines.extend([

@@ -33,7 +33,7 @@
                         <h1>CCL Offshore <span>Roster AI</span></h1>
                         <span class="fy-pill">FY2027</span>
                     </div>
-                    <div class="brand-sub">Dec 1, 2026 – Nov 30, 2027 &bull; 6-Member Team &bull; 9h Standard Shifts</div>
+                    <div class="brand-sub">Dec 1, 2026 – Nov 30, 2027 &bull; 5-Person 24/7 Team &bull; 9h Standard Shifts</div>
                 </div>
             </div>
 
@@ -82,6 +82,7 @@
         <!-- Navigation Tabs -->
         <nav class="nav-tabs">
             <button class="nav-tab active" data-tab="assistant" onclick="switchTab('assistant')">💬 AI Assistant</button>
+            <button class="nav-tab" data-tab="timeline" onclick="switchTab('timeline')">🗓️ 24/7 Coverage Timeline</button>
             <button class="nav-tab" data-tab="hours" onclick="switchTab('hours')">⏱️ Working Hours</button>
             <button class="nav-tab" data-tab="leaves" onclick="switchTab('leaves')">🏖️ PL &amp; CompOff Tracker</button>
             <button class="nav-tab" data-tab="holidays" onclick="switchTab('holidays')">📅 FY2027 Holidays</button>
@@ -103,7 +104,7 @@
                             </div>
                             <div class="stat-box">
                                 <label>Active Team</label>
-                                <span id="stat-team">6</span>
+                                <span id="stat-team">5</span>
                             </div>
                             <div class="stat-box">
                                 <label>Std Shift</label>
@@ -137,6 +138,10 @@
                                 <div class="shift-ref-top"><span>US Business Hours</span><span>9h</span></div>
                                 <div class="shift-ref-times" id="ref-7pm">8:30 AM – 5:30 PM EST &bull; 7PM–4AM IST</div>
                             </div>
+                            <div class="shift-ref-item">
+                                <div class="shift-ref-top"><span>Offshore Lead (Secondary)</span><span>Daily</span></div>
+                                <div class="shift-ref-times" id="ref-lead">Rohit: 3:30 AM – 12:30 PM EST &bull; 2PM–11PM IST</div>
+                            </div>
                         </div>
                     </div>
 
@@ -159,19 +164,19 @@
                         <div class="message ai-message">
                             <div class="msg-avatar">AI</div>
                             <div class="msg-bubble">
-                                Welcome to <strong>CCL Offshore Roster AI (FY2027)</strong>! I cover <strong>Dec 1, 2026 – Nov 30, 2027</strong> for our 6-member team (Akhil, Gopi, Nagesh, Rohit, Siva, Suraj). Ask me about live shift coverage, weekly/monthly working hours, PL &amp; CompOff balances, or US/India holiday schedules.
+                                Welcome to <strong>CCL Offshore Roster AI (FY2027)</strong>! I cover the <strong>5-Person 24/7 Schedule</strong> (Dec 1, 2026 – Nov 30, 2027) for <strong>Akhil, Gopi, Rohit, Siva, and Suraj</strong> (with Rohit as Offshore/Lead secondary daily 2PM–11PM IST). Ask me about live shift coverage, weekly/monthly working hours, PL &amp; CompOff balances, or US/India holidays.
                             </div>
                         </div>
                     </div>
 
                     <div class="suggestions-bar">
                         <button class="chip" onclick="useSuggestion('Who is working right now?')">Who is working now?</button>
+                        <button class="chip" onclick="useSuggestion('When is Rohit available as Offshore Lead?')">Rohit Lead hours</button>
+                        <button class="chip" onclick="useSuggestion('Who covers Friday Business Hours?')">Friday overlap</button>
                         <button class="chip" onclick="useSuggestion('Show working hours for December')">December working hours</button>
                         <button class="chip" onclick="useSuggestion('What is the PL and CompOff balance for everyone?')">PL &amp; CompOff balances</button>
                         <button class="chip" onclick="useSuggestion('Who is working on Christmas?')">Christmas coverage</button>
-                        <button class="chip" onclick="useSuggestion('Show Week 1 schedule')">FY2027 Week 1</button>
-                        <button class="chip" onclick="useSuggestion('When is Suraj off?')">When is Suraj off?</button>
-                        <button class="chip" onclick="useSuggestion('Who is working on Diwali?')">Diwali coverage</button>
+                        <button class="chip" onclick="useSuggestion('When is Siva off?')">When is Siva off?</button>
                     </div>
 
                     <form class="chat-input-area" id="chat-form">
@@ -183,7 +188,52 @@
         </section>
 
         <!-- ===============================================================
-             TAB 2: WORKING HOURS ANALYTICS
+             TAB 2: 24/7 COVERAGE TIMELINE (5-PERSON ROSTER)
+             =============================================================== -->
+        <section id="tab-timeline" class="tab-panel">
+            <div class="card dashboard-card">
+                <div class="dash-toolbar">
+                    <div>
+                        <h2 id="timeline-title">5-Person 24/7 Coverage Schedule (EST)</h2>
+                        <p>24-hour visual shift coverage &amp; master weekly roster for Akhil, Gopi, Rohit, Siva, and Suraj</p>
+                    </div>
+                    <div class="filter-pills">
+                        <button class="filter-pill active" id="tl-btn-et" onclick="loadWeeklyTimeline('ET')">🇺🇸 US Eastern (<span id="tl-et-label">EST</span>)</button>
+                        <button class="filter-pill" id="tl-btn-ist" onclick="loadWeeklyTimeline('IST')">🇮🇳 IST</button>
+                    </div>
+                </div>
+
+                <div class="timeline-wrapper">
+                    <div class="timeline-grid" id="timeline-grid">
+                        <div class="empty-state">Loading 24/7 visual timeline...</div>
+                    </div>
+                    <div class="team-key-bar">
+                        <span class="team-key-title">Team Key:</span>
+                        <span class="team-key-chip tl-gopi">Gopi</span>
+                        <span class="team-key-chip tl-siva">Siva</span>
+                        <span class="team-key-chip tl-suraj">Suraj</span>
+                        <span class="team-key-chip tl-akhil">Akhil</span>
+                        <span class="team-key-chip tl-rohit">Rohit</span>
+                        <span class="team-key-chip tl-shared">Akhil / Suraj (Fri Overlap)</span>
+                    </div>
+                </div>
+
+                <div class="lead-note-banner" id="timeline-secondary-note">
+                    ⭐ Rohit is available in secondary Offshore/Lead capacity from 3:30 AM to 12:30 PM EST (2:00 PM – 11:00 PM IST) every day.
+                </div>
+
+                <h3 class="section-subhead" id="master-table-title">Weekly Master Roster Table</h3>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead id="master-table-head"></thead>
+                        <tbody id="master-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===============================================================
+             TAB 3: WORKING HOURS ANALYTICS
              =============================================================== -->
         <section id="tab-hours" class="tab-panel">
             <div class="card dashboard-card">
@@ -207,7 +257,7 @@
                     <div class="kpi-card">
                         <label>Total Shifts Covered</label>
                         <div class="kpi-num" id="kpi-total-shifts">--</div>
-                        <div class="kpi-sub">Across 6 active members</div>
+                        <div class="kpi-sub">Across 5 active members</div>
                     </div>
                     <div class="kpi-card">
                         <label>Avg Weekly Hours / Person</label>
@@ -230,7 +280,7 @@
                                 <th>Total Shifts</th>
                                 <th>Total Hours</th>
                                 <th>Avg Hrs / Week</th>
-                                <th>Shift Mix (4AM / 1PM / 7PM)</th>
+                                <th>Shift Mix (4AM / 1PM / 7PM / Lead)</th>
                                 <th>Weekend Shifts</th>
                                 <th>Holiday Shifts</th>
                             </tr>
@@ -364,6 +414,7 @@
             document.querySelectorAll('.tab-panel').forEach(panel => {
                 panel.classList.toggle('active', panel.id === 'tab-' + tabName);
             });
+            if (tabName === 'timeline') loadWeeklyTimeline(userTimezone);
             if (tabName === 'hours') loadHoursAnalytics();
             if (tabName === 'leaves') loadLeavesAnalytics();
             if (tabName === 'holidays') renderHolidaysTable();
@@ -450,7 +501,7 @@
                 document.getElementById('live-shift-window').textContent = `${d.active_shift_name}: ${d.active_shift_us} / ${d.active_shift_ist}`;
                 document.getElementById('live-next-people').textContent = d.next_shift_people;
                 document.getElementById('live-next-window').textContent = `${d.next_shift_name}: ${d.next_shift_us}`;
-                document.getElementById('live-weekoff-today').textContent = `Week Off: ${d.week_off_today}` + (d.on_leave_today && d.on_leave_today !== 'None' ? ` • Leave: ${d.on_leave_today}` : '');
+                document.getElementById('live-weekoff-today').textContent = `Week Off: ${d.week_off_today} • Lead: ${d.offshore_lead_today || 'Rohit'}`;
                 updateShiftReferenceCard();
             } catch (e) {
                 console.error('Live coverage error:', e);
@@ -543,7 +594,7 @@
                                 <span class="bar-track"><span class="bar-fill" style="width:${pct}%"></span></span>
                             </td>
                             <td><span class="pill pill-indigo">${e.avg_weekly_hours}h / wk</span></td>
-                            <td>${b['4AM_1PM'] || 0} / ${b['1PM_10PM'] || 0} / ${b['7PM_4AM'] || 0}</td>
+                            <td>${b['4AM_1PM'] || 0} / ${b['1PM_10PM'] || 0} / ${b['7PM_4AM'] || 0} / ${b['LEAD'] || 0}</td>
                             <td>${e.weekend_shifts}</td>
                             <td>${e.holiday_shifts}</td>
                         </tr>
@@ -816,12 +867,111 @@
             }
         });
 
+        // =============================================================
+        // 24/7 WEEKLY TIMELINE TAB
+        // =============================================================
+        function getBarColorClass(label) {
+            const l = (label || '').toLowerCase();
+            if (l.includes('/') || (l.includes('akhil') && l.includes('suraj'))) return 'tl-shared';
+            if (l.includes('gopi')) return 'tl-gopi';
+            if (l.includes('siva')) return 'tl-siva';
+            if (l.includes('suraj')) return 'tl-suraj';
+            if (l.includes('akhil')) return 'tl-akhil';
+            if (l.includes('rohit')) return 'tl-rohit';
+            return 'tl-shared';
+        }
+
+        function formatHourTick(h) {
+            if (h === 0) return '12A';
+            if (h < 12) return h + 'A';
+            if (h === 12) return '12P';
+            return (h - 12) + 'P';
+        }
+
+        async function loadWeeklyTimeline(tzMode = 'ET') {
+            document.getElementById('tl-btn-et').classList.toggle('active', tzMode !== 'IST');
+            document.getElementById('tl-btn-ist').classList.toggle('active', tzMode === 'IST');
+            document.getElementById('tl-et-label').textContent = currentUsTzLabel;
+            try {
+                const res = await fetch(`/api/weekly-timeline?tz=${encodeURIComponent(tzMode)}`);
+                if (!res.ok) return;
+                const data = await res.json();
+                const tz = data.timezone;
+
+                document.getElementById('timeline-title').textContent = `5-Person 24/7 Coverage Schedule (${tz})`;
+                document.getElementById('timeline-secondary-note').textContent = `⭐ Note: ${data.secondary_note}`;
+
+                const hoursHtml = Array.from({ length: 24 }, (_, h) => `<span>${formatHourTick(h)}</span>`).join('');
+                const rowsHtml = (data.timeline || []).map(dayObj => {
+                    const renderBars = (bars) => (bars || []).map(b => {
+                        const leftPct = (b.start / 24) * 100;
+                        const widthPct = ((b.end - b.start) / 24) * 100;
+                        const cls = getBarColorClass(b.label);
+                        return `<div class="tl-bar ${cls}" style="left:${leftPct}%;width:${widthPct}%;" title="${dayObj.day} • ${b.shift}: ${b.label}">${b.label}</div>`;
+                    }).join('');
+                    return `
+                        <div class="timeline-day-row">
+                            <div class="timeline-day-label">${dayObj.day}</div>
+                            <div class="timeline-tracks">
+                                <div class="timeline-track">${renderBars(dayObj.track_primary)}</div>
+                                <div class="timeline-track">${renderBars(dayObj.track_overlap)}</div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                document.getElementById('timeline-grid').innerHTML = `
+                    <div class="timeline-hours-row">
+                        <div style="font-size:0.74rem;font-weight:700;color:var(--text-secondary);">Day / ${tz}</div>
+                        <div class="timeline-hours-scale">${hoursHtml}</div>
+                    </div>
+                    ${rowsHtml}
+                `;
+
+                // Render Master Roster Table below timeline
+                const isIst = tz === 'IST';
+                const isEdt = tz === 'EDT';
+                document.getElementById('master-table-title').textContent = `Weekly Master Roster Table (${tz})`;
+                const h1 = isIst ? '4AM–1PM IST (After Biz)' : (isEdt ? '6:30PM–3:30AM EDT (After Biz)' : '5:30PM–2:30AM EST (After Biz)');
+                const h2 = isIst ? '1PM–10PM IST (Production)' : (isEdt ? '3:30AM–12:30PM EDT (Production)' : '2:30AM–11:30AM EST (Production)');
+                const h3 = isIst ? '7PM–4AM IST (Business Hrs)' : (isEdt ? '9:30AM–6:30PM EDT (Business Hrs)' : '8:30AM–5:30PM EST (Business Hrs)');
+
+                document.getElementById('master-table-head').innerHTML = `
+                    <tr>
+                        <th>Day</th>
+                        <th>${h1}</th>
+                        <th>${h2}</th>
+                        <th>${h3}</th>
+                        <th>Week Off</th>
+                        <th>Offshore / Lead</th>
+                    </tr>
+                `;
+
+                document.getElementById('master-table-body').innerHTML = (data.master_table || []).map(r => {
+                    const leadVal = isIst ? r.lead_ist : (isEdt ? r.lead_edt : r.lead_est);
+                    return `
+                        <tr>
+                            <td><strong>${r.day}</strong></td>
+                            <td><span class="team-key-chip ${getBarColorClass(r.s_4am)}">${r.s_4am}</span></td>
+                            <td><span class="team-key-chip ${getBarColorClass(r.s_1pm)}">${r.s_1pm}</span></td>
+                            <td><span class="team-key-chip ${getBarColorClass(r.s_7pm)}">${r.s_7pm}</span></td>
+                            <td>${r.week_off}</td>
+                            <td><strong>${leadVal}</strong></td>
+                        </tr>
+                    `;
+                }).join('');
+            } catch (e) {
+                console.error('Timeline load error:', e);
+            }
+        }
+
         // Initial boot
         fetchStatus();
         fetchTimezoneInfo();
         fetchLiveCoverage();
         fetchAlerts();
         fetchHolidays();
+        loadWeeklyTimeline('ET');
         setInterval(fetchLiveCoverage, 60000);
         setInterval(fetchStatus, 60000);
     </script>

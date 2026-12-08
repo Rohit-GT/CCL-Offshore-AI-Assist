@@ -34,6 +34,7 @@ from analytics import (
     get_live_coverage,
     get_team_config,
     get_team_names,
+    get_weekly_timeline,
     get_working_hours,
     load_roster_data,
 )
@@ -187,6 +188,11 @@ def api_live_coverage():
     return get_live_coverage()
 
 
+@app.get("/api/weekly-timeline")
+def api_weekly_timeline(tz: str = Query(default="ET")):
+    return get_weekly_timeline(tz_mode=tz)
+
+
 @app.get("/api/team")
 def api_team():
     return {"fiscal_year": "FY2027", "standard_shift_hours": 9, "team": get_team_config()}
@@ -269,7 +275,9 @@ def find_people_in_query(query: str) -> list:
 
 def build_team_profiles_block() -> str:
     team = get_team_config()
-    lines = ["=== FY2027 TEAM PROFILES (6 Active Offshore Members | Standard Shift = 9 Hours) ==="]
+    lines = [
+        f"=== FY2027 TEAM PROFILES ({len(team)} Active Offshore Members — 24/7 Schedule | Standard Shift = 9 Hours) ==="
+    ]
     for i, t in enumerate(team, start=1):
         lines.append(
             f"{i}. {t['employee']} ({t['role']}):\n"
@@ -277,7 +285,17 @@ def build_team_profiles_block() -> str:
             f"   - Regular Week Offs: {t['regular_week_off']}\n"
             f"   - Standard Shift Hours: {t['std_shift_hours']}h | Annual PL Quota: {t['annual_pl_quota']}d"
         )
-    lines.append("Note: Vasu is the client manager and is not on the offshore shift schedule.")
+    lines.extend([
+        "",
+        "=== 5-PERSON 24/7 WEEKLY MASTER PATTERN (IST) ===",
+        "- Monday & Tuesday: 4AM-1PM: Gopi | 1PM-10PM: Siva | 7PM-4AM: Suraj | Off: Akhil | Lead: Rohit (2PM-11PM IST)",
+        "- Wednesday:        4AM-1PM: Gopi | 1PM-10PM: Akhil | 7PM-4AM: Suraj | Off: Siva | Lead: Rohit (2PM-11PM IST)",
+        "- Thursday:         4AM-1PM: Rohit | 1PM-10PM: Akhil | 7PM-4AM: Suraj | Off: Gopi/Siva | Lead: Rohit (4AM-1PM IST)",
+        "- Friday:           4AM-1PM: Rohit | 1PM-10PM: Siva | 7PM-4AM: Akhil/Suraj | Off: Gopi | Lead: Rohit (4AM-1PM IST)",
+        "- Saturday & Sunday:4AM-1PM: Gopi | 1PM-10PM: Siva | 7PM-4AM: Akhil | Off: Suraj/Rohit | Secondary Lead: Rohit (2PM-11PM IST)",
+        "- IMPORTANT LEAD NOTE: Rohit is available as secondary Offshore/Lead support from 2:00 PM - 11:00 PM IST (3:30 AM - 12:30 PM EST / 4:30 AM - 1:30 PM EDT) every day.",
+        "- Note: Vasu is the client manager and is not on the offshore shift schedule.",
+    ])
     return "\n".join(lines)
 
 
@@ -645,6 +663,7 @@ def query_roster(request: QueryRequest):
             f"- Active Shift Right Now: {live_info['active_shift_name']} ({live_info['active_shift_us']} / {live_info['active_shift_ist']})\n"
             f"- Currently On Duty (roster date {live_info['roster_date']}): {live_info['on_duty_now']}\n"
             f"- Overlap On Duty (if 7PM-10PM IST window): {live_info['overlap_on_duty'] or 'None'}\n"
+            f"- Offshore Lead / Secondary Today: {live_info.get('offshore_lead_today', 'Rohit (2PM-11PM IST)')}\n"
             f"- Next Shift Handover: {live_info['next_shift_name']} -> {live_info['next_shift_people']}"
         )
 

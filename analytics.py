@@ -23,12 +23,11 @@ from timezone_utils import get_current_clocks, get_us_tz_label, SHIFT_TIMES_IST
 from holidays import get_all_holidays, get_holiday
 
 DEFAULT_TEAM = [
-    {"employee": "Akhil",  "role": "Offshore Engineer", "regular_shift": "Rotating (4AM-1PM / 1PM-10PM / 7PM-4AM IST)", "regular_week_off": "Mon & Tue / Wed & Thu (Quarterly)", "std_shift_hours": 9.0, "annual_pl_quota": 18.0, "compoff_opening_bal": 0.0, "active": True},
-    {"employee": "Gopi",   "role": "Offshore Engineer", "regular_shift": "4:00 AM - 1:00 PM IST (Wed 3PM-12AM IST)",    "regular_week_off": "Thu & Fri",                         "std_shift_hours": 9.0, "annual_pl_quota": 18.0, "compoff_opening_bal": 0.0, "active": True},
-    {"employee": "Nagesh", "role": "Offshore Engineer", "regular_shift": "Rotating (4AM-1PM / 1PM-10PM / 7PM-4AM IST)", "regular_week_off": "Wed & Thu / Mon & Tue (Quarterly)", "std_shift_hours": 9.0, "annual_pl_quota": 18.0, "compoff_opening_bal": 0.0, "active": True},
-    {"employee": "Rohit",  "role": "Offshore Lead",     "regular_shift": "7:00 PM - 4:00 AM IST",                       "regular_week_off": "Sat & Sun",                         "std_shift_hours": 9.0, "annual_pl_quota": 18.0, "compoff_opening_bal": 0.0, "active": True},
-    {"employee": "Siva",   "role": "Offshore Engineer", "regular_shift": "1:00 PM - 10:00 PM IST",                      "regular_week_off": "Sat & Sun",                         "std_shift_hours": 9.0, "annual_pl_quota": 18.0, "compoff_opening_bal": 0.0, "active": True},
-    {"employee": "Suraj",  "role": "Offshore Engineer", "regular_shift": "7:00 PM - 4:00 AM IST",                       "regular_week_off": "Sat & Sun",                         "std_shift_hours": 9.0, "annual_pl_quota": 18.0, "compoff_opening_bal": 0.0, "active": True},
+    {"employee": "Akhil", "role": "Offshore Engineer", "regular_shift": "Wed-Thu 1PM-10PM IST; Fri-Sun 7PM-4AM IST (Fri overlap w/ Suraj)", "regular_week_off": "Mon & Tue", "std_shift_hours": 9.0, "annual_pl_quota": 18.0, "compoff_opening_bal": 0.0, "active": True},
+    {"employee": "Gopi",  "role": "Offshore Engineer", "regular_shift": "Sat-Wed 4:00 AM - 1:00 PM IST (After Business Hours)",              "regular_week_off": "Thu & Fri", "std_shift_hours": 9.0, "annual_pl_quota": 18.0, "compoff_opening_bal": 0.0, "active": True},
+    {"employee": "Rohit", "role": "Offshore Lead",     "regular_shift": "Mon-Wed 2PM-11PM IST (Lead); Thu-Fri 4AM-1PM IST (Secondary 2PM-11PM IST daily)", "regular_week_off": "Sat & Sun", "std_shift_hours": 9.0, "annual_pl_quota": 18.0, "compoff_opening_bal": 0.0, "active": True},
+    {"employee": "Siva",  "role": "Offshore Engineer", "regular_shift": "Fri-Tue 1:00 PM - 10:00 PM IST (Production)",                       "regular_week_off": "Wed & Thu", "std_shift_hours": 9.0, "annual_pl_quota": 18.0, "compoff_opening_bal": 0.0, "active": True},
+    {"employee": "Suraj", "role": "Offshore Engineer", "regular_shift": "Mon-Fri 7:00 PM - 4:00 AM IST (Business Hours; Fri overlap w/ Akhil)", "regular_week_off": "Sat & Sun", "std_shift_hours": 9.0, "annual_pl_quota": 18.0, "compoff_opening_bal": 0.0, "active": True},
 ]
 
 _CACHE = {"mtime": None, "data": None}
@@ -222,7 +221,7 @@ def get_working_hours(month: str = None, week: int = None, employee: str = None)
             "total_hours": 0.0,
             "weekend_shifts": 0,
             "holiday_shifts": 0,
-            "shift_breakdown": {"4AM_1PM": 0, "1PM_10PM": 0, "7PM_4AM": 0},
+            "shift_breakdown": {"4AM_1PM": 0, "1PM_10PM": 0, "7PM_4AM": 0, "LEAD": 0},
             "weekly_hours": defaultdict(float),
             "monthly_hours": defaultdict(float),
         }
@@ -237,6 +236,7 @@ def get_working_hours(month: str = None, week: int = None, employee: str = None)
         is_wknd = day in ("Saturday", "Sunday")
         is_hol = bool(row.get("holiday")) or (get_holiday(d) is not None)
         on_leave_low = (row.get("on_leave") or "").lower()
+        week_off_low = (row.get("week_off") or "").lower()
 
         day_seen = {}  # emp -> (shift_key, hrs)
         for col_key, shift_key in [
@@ -246,11 +246,23 @@ def get_working_hours(month: str = None, week: int = None, employee: str = None)
         ]:
             assigned = _extract_assignments_from_cell(row.get(col_key, ""), team_hours_map)
             for emp, hrs in assigned.items():
-                # Skip if explicitly marked On_Leave on same day unless intentionally covering
                 if re.search(r"\b" + re.escape(emp.lower()) + r"\b", on_leave_low):
                     continue
                 if emp not in day_seen or hrs > day_seen[emp][1]:
                     day_seen[emp] = (shift_key, hrs)
+
+        # Also count primary Offshore/Lead shifts (e.g. Rohit Mon-Wed 2PM-11PM), skipping Secondary & Week_Off days
+        lead_text = (row.get("offshore_lead") or "").strip()
+        if lead_text and "secondary" not in lead_text.lower():
+            lead_assigned = _extract_assignments_from_cell(lead_text, team_hours_map)
+            for emp, hrs in lead_assigned.items():
+                if emp in day_seen:
+                    continue
+                if re.search(r"\b" + re.escape(emp.lower()) + r"\b", on_leave_low):
+                    continue
+                if re.search(r"\b" + re.escape(emp.lower()) + r"\b", week_off_low):
+                    continue
+                day_seen[emp] = ("LEAD", hrs)
 
         for emp, (shift_key, hrs) in day_seen.items():
             st = emp_stats[emp]
@@ -388,6 +400,7 @@ def get_live_coverage() -> dict:
     overlap_people = None
     next_people = "Not scheduled"
     week_off = "None"
+    offshore_lead = "Rohit (Secondary 2PM-11PM IST)"
     on_leave = "None"
     holiday_info = get_holiday(roster_date)
 
@@ -396,6 +409,7 @@ def get_live_coverage() -> dict:
         if clocks["overlap_shift_key"]:
             overlap_people = today_row.get(key_to_col[clocks["overlap_shift_key"]]) or None
         week_off = today_row.get("week_off") or "None"
+        offshore_lead = today_row.get("offshore_lead") or offshore_lead
         on_leave = today_row.get("on_leave") or "None"
 
         # Next shift could be on tomorrow's row if active shift is 7PM-4AM
@@ -413,9 +427,93 @@ def get_live_coverage() -> dict:
         "overlap_on_duty": overlap_people,
         "next_shift_people": next_people,
         "week_off_today": week_off,
+        "offshore_lead_today": offshore_lead,
         "on_leave_today": on_leave,
         "holiday_today": holiday_info,
         "has_schedule_for_today": today_row is not None,
+    }
+
+
+def get_weekly_timeline(tz_mode: str = "ET") -> dict:
+    """
+    Returns the 5-person 24/7 weekly coverage timeline (Monday-Sunday) and master table
+    for the executive visual timeline view, supporting EST/EDT and IST modes.
+    """
+    us_label = get_us_tz_label()
+    mode = (tz_mode or "ET").upper()
+    if mode == "ET":
+        mode = us_label
+
+    # Master 5-person weekly pattern (IST day-based)
+    master_days = [
+        {"day": "Monday",    "s_4am": "Gopi",  "s_1pm": "Siva",  "s_7pm": "Suraj",         "week_off": "Akhil",         "lead_ist": "Rohit (2PM - 11PM IST)",          "lead_est": "Rohit (3:30 AM - 12:30 PM EST)", "lead_edt": "Rohit (4:30 AM - 1:30 PM EDT)"},
+        {"day": "Tuesday",   "s_4am": "Gopi",  "s_1pm": "Siva",  "s_7pm": "Suraj",         "week_off": "Akhil",         "lead_ist": "Rohit (2PM - 11PM IST)",          "lead_est": "Rohit (3:30 AM - 12:30 PM EST)", "lead_edt": "Rohit (4:30 AM - 1:30 PM EDT)"},
+        {"day": "Wednesday", "s_4am": "Gopi",  "s_1pm": "Akhil", "s_7pm": "Suraj",         "week_off": "Siva",          "lead_ist": "Rohit (2PM - 11PM IST)",          "lead_est": "Rohit (3:30 AM - 12:30 PM EST)", "lead_edt": "Rohit (4:30 AM - 1:30 PM EDT)"},
+        {"day": "Thursday",  "s_4am": "Rohit", "s_1pm": "Akhil", "s_7pm": "Suraj",         "week_off": "Gopi / Siva",   "lead_ist": "Rohit (4AM - 1PM IST Primary)",   "lead_est": "Rohit (5:30 PM - 2:30 AM EST)",  "lead_edt": "Rohit (6:30 PM - 3:30 AM EDT)"},
+        {"day": "Friday",    "s_4am": "Rohit", "s_1pm": "Siva",  "s_7pm": "Akhil / Suraj", "week_off": "Gopi",          "lead_ist": "Rohit (4AM - 1PM IST Primary)",   "lead_est": "Rohit (5:30 PM - 2:30 AM EST)",  "lead_edt": "Rohit (6:30 PM - 3:30 AM EDT)"},
+        {"day": "Saturday",  "s_4am": "Gopi",  "s_1pm": "Siva",  "s_7pm": "Akhil",         "week_off": "Suraj / Rohit", "lead_ist": "Rohit (Secondary 2PM - 11PM IST)","lead_est": "Rohit (Secondary 3:30 AM - 12:30 PM EST)", "lead_edt": "Rohit (Secondary 4:30 AM - 1:30 PM EDT)"},
+        {"day": "Sunday",    "s_4am": "Gopi",  "s_1pm": "Siva",  "s_7pm": "Akhil",         "week_off": "Suraj / Rohit", "lead_ist": "Rohit (Secondary 2PM - 11PM IST)","lead_est": "Rohit (Secondary 3:30 AM - 12:30 PM EST)", "lead_edt": "Rohit (Secondary 4:30 AM - 1:30 PM EDT)"},
+    ]
+
+    # Build 24-hour visual segments (0.0 .. 24.0) matching the approved timeline graphic
+    timeline_days = []
+    if mode in ("EST", "EDT"):
+        is_edt_mode = (mode == "EDT")
+        # EST boundaries: 0..2.5 (prev eve after-hrs), 2.5..11.5 (prod), 8.5..17.5 (biz hrs), 17.5..24 (eve after-hrs)
+        # EDT boundaries: +1h -> 0..3.5, 3.5..12.5, 9.5..18.5, 18.5..24
+        b_early_end = 3.5 if is_edt_mode else 2.5
+        b_prod_start, b_prod_end = b_early_end, (12.5 if is_edt_mode else 11.5)
+        b_biz_start, b_biz_end = (9.5 if is_edt_mode else 8.5), (18.5 if is_edt_mode else 17.5)
+        b_eve_start = b_biz_end
+
+        # In US Eastern: Thu/Fri evening After Business Hours is Rohit; early morning Fri/Sat is Rohit
+        est_early_after = ["Gopi", "Gopi", "Gopi", "Gopi", "Rohit", "Rohit", "Gopi"]
+        est_eve_after   = ["Gopi", "Gopi", "Gopi", "Rohit", "Rohit", "Gopi", "Gopi"]
+
+        for i, row in enumerate(master_days):
+            timeline_days.append({
+                "day": row["day"],
+                "week_off": row["week_off"],
+                "lead": row["lead_edt"] if is_edt_mode else row["lead_est"],
+                "track_primary": [
+                    {"label": est_early_after[i], "start": 0.0, "end": b_early_end, "shift": "After Business Hours"},
+                    {"label": row["s_1pm"],       "start": b_prod_start, "end": b_prod_end, "shift": "Production"},
+                    {"label": est_eve_after[i],   "start": b_eve_start, "end": 24.0, "shift": "After Business Hours"},
+                ],
+                "track_overlap": [
+                    {"label": row["s_7pm"], "start": b_biz_start, "end": b_biz_end, "shift": "Business Hours"},
+                ],
+            })
+        note = (
+            f"Rohit is available in secondary Offshore/Lead capacity from "
+            f"{'4:30 AM to 1:30 PM EDT' if is_edt_mode else '3:30 AM to 12:30 PM EST'} (2:00 PM – 11:00 PM IST) every day."
+        )
+    else:
+        # IST boundaries: 0..4 (prev biz hrs cont.), 4..13 (After Biz), 13..22 (Prod), 19..24 (Biz Hrs overlap)
+        prev_biz = ["Akhil", "Suraj", "Suraj", "Suraj", "Suraj", "Akhil / Suraj", "Akhil"]
+        for i, row in enumerate(master_days):
+            timeline_days.append({
+                "day": row["day"],
+                "week_off": row["week_off"],
+                "lead": row["lead_ist"],
+                "track_primary": [
+                    {"label": prev_biz[i],  "start": 0.0,  "end": 4.0,  "shift": "Business Hours (cont.)"},
+                    {"label": row["s_4am"], "start": 4.0,  "end": 13.0, "shift": "After Business Hours"},
+                    {"label": row["s_1pm"], "start": 13.0, "end": 22.0, "shift": "Production"},
+                ],
+                "track_overlap": [
+                    {"label": row["s_7pm"], "start": 19.0, "end": 24.0, "shift": "Business Hours"},
+                ],
+            })
+        note = "Rohit is available in secondary Offshore/Lead capacity from 2:00 PM to 11:00 PM IST every day."
+
+    return {
+        "timezone": mode,
+        "team_count": 5,
+        "team_key": ["Gopi", "Siva", "Suraj", "Akhil", "Rohit", "Akhil / Suraj"],
+        "secondary_note": note,
+        "timeline": timeline_days,
+        "master_table": master_days,
     }
 
 

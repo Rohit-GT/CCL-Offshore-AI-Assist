@@ -52,6 +52,7 @@ def format_roster_doc(row: dict) -> dict:
     shift_1pm = clean_val(row.get("shift_1pm_10pm"))
     shift_7pm = clean_val(row.get("shift_7pm_4am"))
     week_off = clean_val(row.get("week_off"))
+    offshore_lead = clean_val(row.get("offshore_lead"))
     on_leave = clean_val(row.get("on_leave"))
     holiday = clean_val(row.get("holiday"))
     comments = clean_val(row.get("comments"))
@@ -64,6 +65,7 @@ def format_roster_doc(row: dict) -> dict:
         "shift_1pm_10pm": shift_1pm,
         "shift_7pm_4am": shift_7pm,
         "week_off": week_off,
+        "offshore_lead": offshore_lead,
         "on_leave": on_leave,
         "holiday": holiday,
         "daily_comment": comments,
@@ -77,6 +79,7 @@ def format_roster_doc(row: dict) -> dict:
         f"1PM - 10PM IST (Production): {shift_1pm}\n"
         f"7PM - 4AM IST (Business Hours): {shift_7pm}\n"
         f"Week Off: {week_off}\n"
+        f"Offshore Lead / Secondary: {offshore_lead}\n"
         f"On Leave: {on_leave}\n"
         f"Holiday: {holiday}\n"
         f"Comments: {comments}"
@@ -97,6 +100,7 @@ def fetch_from_sql_server() -> list:
         ISNULL([Shift_1PM_10PM], 'None'), '||',
         ISNULL([Shift_7PM_4AM], 'None'), '||',
         ISNULL([Week_Off], 'None'), '||',
+        ISNULL([Offshore_Lead], 'None'), '||',
         ISNULL([On_Leave], 'None'), '||',
         ISNULL([Holiday], 'None'), '||',
         ISNULL([Comments], 'None')
@@ -119,7 +123,7 @@ def fetch_from_sql_server() -> list:
     rows = []
     for line in data_lines:
         parts = line.split("||")
-        if len(parts) < 10:
+        if len(parts) < 11:
             continue
         rows.append({
             "date": parts[0].strip(),
@@ -129,9 +133,10 @@ def fetch_from_sql_server() -> list:
             "shift_1pm_10pm": parts[4].strip(),
             "shift_7pm_4am": parts[5].strip(),
             "week_off": parts[6].strip(),
-            "on_leave": parts[7].strip(),
-            "holiday": parts[8].strip(),
-            "comments": parts[9].strip(),
+            "offshore_lead": parts[7].strip(),
+            "on_leave": parts[8].strip(),
+            "holiday": parts[9].strip(),
+            "comments": parts[10].strip(),
         })
     if rows:
         print(f"Fetched {len(rows)} FY2027 roster rows from SQL Server.")
