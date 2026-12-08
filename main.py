@@ -58,7 +58,7 @@ API_KEY = os.getenv("GEMINI_API_KEY")
 if not API_KEY:
     print("[WARNING] GEMINI_API_KEY not found in .env file! AI queries will use direct schedule/analytics fallback.")
 else:
-    genai.configure(api_key=API_KEY)
+    genai.configure(api_key=API_KEY, transport="rest")
 
 app = FastAPI(title="CCL Offshore Roster AI — FY2027", version="2.0.0")
 
@@ -708,23 +708,27 @@ Date Boundary Note: The 4:00 AM – 1:00 PM IST shift begins on the PREVIOUS eve
         answer_text = None
         if API_KEY:
             models_to_try = [
-                "gemini-flash-latest",
                 "gemini-flash-lite-latest",
-                "gemini-pro-latest",
+                "gemini-3.1-flash-lite",
+                "gemini-3-flash-preview",
             ]
             for model_name in models_to_try:
                 if answer_text:
                     break
                 try:
                     llm = genai.GenerativeModel(model_name)
-                    for _ in range(2):
+                    for attempt in range(2):
                         try:
-                            response = llm.generate_content(prompt)
+                            response = llm.generate_content(
+                                prompt,
+                                request_options={"timeout": 15},
+                            )
                             if response and response.text:
                                 answer_text = response.text
                                 break
                         except ResourceExhausted:
-                            time.sleep(1.5)
+                            if attempt == 0:
+                                time.sleep(1.0)
                         except Exception as e:
                             print(f"[API NOTICE on {model_name}] {e}")
                             break
