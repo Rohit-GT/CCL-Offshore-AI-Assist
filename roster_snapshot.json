@@ -3,7 +3,7 @@
   "fy_start": "2026-12-01",
   "fy_end": "2027-11-30",
   "standard_shift_hours": 9,
-  "synced_at": "2026-12-08 03:12:52",
+  "synced_at": "2026-12-08 10:02:53",
   "source_file": "CCL_Offshore_Roster_FY2027.xlsx",
   "schedule": [
     {
@@ -640,7 +640,7 @@
       "week_off": "Akhil",
       "offshore_lead": "Rohit (2PM-11PM)",
       "on_leave": "",
-      "holiday": "Martin Luther King Jr. Day (US)",
+      "holiday": "",
       "comments": ""
     },
     {
@@ -1004,7 +1004,7 @@
       "week_off": "Akhil",
       "offshore_lead": "Rohit (2PM-11PM)",
       "on_leave": "",
-      "holiday": "Presidents' Day (US)",
+      "holiday": "",
       "comments": ""
     },
     {
@@ -2616,7 +2616,7 @@
       "week_off": "Suraj / Rohit",
       "offshore_lead": "Rohit (Secondary 2PM-11PM)",
       "on_leave": "",
-      "holiday": "Juneteenth National Independence Day (US)",
+      "holiday": "",
       "comments": ""
     },
     {
@@ -2824,7 +2824,7 @@
       "week_off": "Akhil",
       "offshore_lead": "Rohit (2PM-11PM)",
       "on_leave": "",
-      "holiday": "Independence Day (US Observed) (US)",
+      "holiday": "",
       "comments": ""
     },
     {
@@ -4098,7 +4098,7 @@
       "week_off": "Akhil",
       "offshore_lead": "Rohit (2PM-11PM)",
       "on_leave": "",
-      "holiday": "Columbus Day (US)",
+      "holiday": "",
       "comments": ""
     },
     {
@@ -4819,21 +4819,9 @@
       "type": "Mandatory"
     },
     {
-      "date": "2027-01-18",
-      "name": "Martin Luther King Jr. Day",
-      "country": "US",
-      "type": "Mandatory"
-    },
-    {
       "date": "2027-01-26",
       "name": "Republic Day",
       "country": "India",
-      "type": "Mandatory"
-    },
-    {
-      "date": "2027-02-15",
-      "name": "Presidents' Day",
-      "country": "US",
       "type": "Mandatory"
     },
     {
@@ -4867,20 +4855,8 @@
       "type": "Mandatory"
     },
     {
-      "date": "2027-06-19",
-      "name": "Juneteenth National Independence Day",
-      "country": "US",
-      "type": "Mandatory"
-    },
-    {
       "date": "2027-07-04",
       "name": "Independence Day (US)",
-      "country": "US",
-      "type": "Mandatory"
-    },
-    {
-      "date": "2027-07-05",
-      "name": "Independence Day (US Observed)",
       "country": "US",
       "type": "Mandatory"
     },
@@ -4912,12 +4888,6 @@
       "date": "2027-10-10",
       "name": "Dussehra",
       "country": "India",
-      "type": "Mandatory"
-    },
-    {
-      "date": "2027-10-11",
-      "name": "Columbus Day",
-      "country": "US",
       "type": "Mandatory"
     },
     {
