@@ -3,356 +3,827 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CCL Offshore Roster AI - Schedule Intelligence</title>
-    <!-- Modern Premium Typography -->
+    <title>CCL Offshore Roster AI — FY2027 Workforce Intelligence</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
     <div class="glow-bg"></div>
     <div class="glow-bg2"></div>
 
-    <div class="app-container">
-        <!-- App Header -->
+    <div class="app-shell">
+        <!-- Executive Header -->
         <header class="app-header">
-            <div class="logo-container">
-                <div class="logo-icon">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M19 4H5C3.89 4 3 4.89 3 6V20C3 21.11 3.89 22 5 22H19C20.11 22 21 21.11 21 20V6C21 4.89 20.11 4 19 4Z" stroke="url(#logoGrad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M16 2V6" stroke="url(#logoGrad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M8 2V6" stroke="url(#logoGrad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M3 10H21" stroke="url(#logoGrad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M8 14H8.01" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M12 14H12.01" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M16 14H16.01" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M8 18H8.01" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M12 18H12.01" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M16 18H16.01" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                        <defs>
-                            <linearGradient id="logoGrad" x1="3" y1="2" x2="21" y2="22" gradientUnits="userSpaceOnUse">
-                                <stop stop-color="#818cf8"/>
-                                <stop offset="1" stop-color="#c084fc"/>
-                            </linearGradient>
-                        </defs>
+            <div class="brand">
+                <div class="brand-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                        <rect x="3" y="4" width="18" height="17" rx="3" stroke="#818cf8" stroke-width="2"/>
+                        <path d="M8 2V6M16 2V6M3 10H21" stroke="#22d3ee" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="8" cy="14" r="1.2" fill="#fff"/>
+                        <circle cx="12" cy="14" r="1.2" fill="#fff"/>
+                        <circle cx="16" cy="14" r="1.2" fill="#fff"/>
+                        <circle cx="8" cy="18" r="1.2" fill="#c084fc"/>
+                        <circle cx="12" cy="18" r="1.2" fill="#c084fc"/>
                     </svg>
                 </div>
-                <h1>CCL Offshore <span>Roster AI</span></h1>
+                <div>
+                    <div class="brand-title">
+                        <h1>CCL Offshore <span>Roster AI</span></h1>
+                        <span class="fy-pill">FY2027</span>
+                    </div>
+                    <div class="brand-sub">Dec 1, 2026 – Nov 30, 2027 &bull; 6-Member Team &bull; 9h Standard Shifts</div>
+                </div>
             </div>
-            
-            <div class="system-badge">
-                <div class="badge-dot" id="db-status-dot"></div>
-                <span id="db-status-text">Connecting...</span>
+
+            <div class="header-controls">
+                <div class="tz-toggle">
+                    <button id="btn-et" class="tz-btn active" onclick="setTimezone('ET')">🇺🇸 US Eastern (<span id="et-label">EST</span>)</button>
+                    <button id="btn-ist" class="tz-btn" onclick="setTimezone('IST')">🇮🇳 IST</button>
+                </div>
+                <div class="status-pill">
+                    <div class="status-dot" id="db-status-dot"></div>
+                    <span id="db-status-text">Connecting...</span>
+                </div>
             </div>
         </header>
 
-        <!-- Main Workspace -->
-        <main class="workspace">
-            
-            <!-- Left Panel: DB & Files Management -->
-            <section class="control-panel">
-                <div class="card glassmorphism">
-                    <h3>Schedule Database</h3>
-                    <div class="source-file-box">
-                        <div class="excel-icon">
-                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M14 2H6C4.89 2 4 2.9 4 4V20C4 21.1 4.89 22 6 22H18C19.11 22 20 21.1 20 20V8L14 2Z" fill="#107c41" fill-opacity="0.2" stroke="#107c41" stroke-width="2" stroke-linejoin="round"/>
-                                <path d="M14 2V8H20" stroke="#107c41" stroke-width="2" stroke-linejoin="round"/>
-                                <path d="M8 13L12 17M12 13L8 17" stroke="#107c41" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                            </svg>
+        <!-- Live Operations Strip -->
+        <section class="live-banner">
+            <div class="live-tile">
+                <div class="tile-label"><span class="pulse-dot"></span> Live Clocks</div>
+                <div class="clocks-row">
+                    <div class="clock-item"><strong id="clock-us">--:-- EST</strong></div>
+                    <div class="clock-item"><strong id="clock-ist">--:-- IST</strong></div>
+                </div>
+                <div class="tile-sub" id="clock-date">Loading date...</div>
+            </div>
+
+            <div class="live-tile highlight">
+                <div class="tile-label">On Shift Right Now</div>
+                <div class="tile-value" id="live-on-duty">Loading active shift...</div>
+                <div class="tile-sub" id="live-shift-window">--</div>
+            </div>
+
+            <div class="live-tile">
+                <div class="tile-label">Next Shift Handover</div>
+                <div class="tile-value" id="live-next-people">--</div>
+                <div class="tile-sub" id="live-next-window">--</div>
+            </div>
+
+            <div class="live-tile">
+                <div class="tile-label">30-Day Coverage Health</div>
+                <div id="live-alerts-summary" class="alert-badge-ok">Checking...</div>
+                <div class="tile-sub" id="live-weekoff-today">Week off: --</div>
+            </div>
+        </section>
+
+        <!-- Navigation Tabs -->
+        <nav class="nav-tabs">
+            <button class="nav-tab active" data-tab="assistant" onclick="switchTab('assistant')">💬 AI Assistant</button>
+            <button class="nav-tab" data-tab="hours" onclick="switchTab('hours')">⏱️ Working Hours</button>
+            <button class="nav-tab" data-tab="leaves" onclick="switchTab('leaves')">🏖️ PL &amp; CompOff Tracker</button>
+            <button class="nav-tab" data-tab="holidays" onclick="switchTab('holidays')">📅 FY2027 Holidays</button>
+        </nav>
+
+        <!-- ===============================================================
+             TAB 1: AI ASSISTANT
+             =============================================================== -->
+        <section id="tab-assistant" class="tab-panel active">
+            <div class="assistant-grid">
+                <!-- Left Sidebar -->
+                <aside class="sidebar-stack">
+                    <div class="card side-card">
+                        <h3>Schedule Database <span class="pill pill-indigo">FY2027</span></h3>
+                        <div class="stat-grid">
+                            <div class="stat-box">
+                                <label>Schedule Days</label>
+                                <span id="stat-days">--</span>
+                            </div>
+                            <div class="stat-box">
+                                <label>Active Team</label>
+                                <span id="stat-team">6</span>
+                            </div>
+                            <div class="stat-box">
+                                <label>Std Shift</label>
+                                <span>9 Hours</span>
+                            </div>
+                            <div class="stat-box">
+                                <label>Leave Types</label>
+                                <span>PL / CompOff</span>
+                            </div>
                         </div>
-                        <div class="file-details">
-                            <span class="file-name">Offshore Shift Roster</span>
-                            <span class="file-type">Active SQL Roster</span>
+                        <button id="btn-reindex" class="btn-primary">
+                            <span id="btn-text">Refresh &amp; Re-Index Database</span>
+                            <div class="spinner" id="btn-spinner"></div>
+                        </button>
+                        <p class="help-note" id="sync-note">Syncs latest SQL Server / FY2027 Excel updates into ChromaDB.</p>
+                    </div>
+
+                    <div class="card side-card">
+                        <h3>Shift Time Reference <span class="pill pill-cyan" id="ref-tz-badge">EST</span></h3>
+                        <div class="shift-ref-list" id="shift-ref-list">
+                            <div class="shift-ref-item">
+                                <div class="shift-ref-top"><span>After Business Hours</span><span>9h</span></div>
+                                <div class="shift-ref-times" id="ref-4am">5:30 PM – 2:30 AM EST &bull; 4AM–1PM IST</div>
+                                <div class="shift-ref-note">Starts previous evening in US Eastern</div>
+                            </div>
+                            <div class="shift-ref-item">
+                                <div class="shift-ref-top"><span>Production</span><span>9h</span></div>
+                                <div class="shift-ref-times" id="ref-1pm">2:30 AM – 11:30 AM EST &bull; 1PM–10PM IST</div>
+                            </div>
+                            <div class="shift-ref-item">
+                                <div class="shift-ref-top"><span>US Business Hours</span><span>9h</span></div>
+                                <div class="shift-ref-times" id="ref-7pm">8:30 AM – 5:30 PM EST &bull; 7PM–4AM IST</div>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="db-stats">
-                        <div class="stat-item">
-                            <label>Indexed Rows</label>
-                            <span id="stat-records">--</span>
-                        </div>
-                        <div class="stat-item">
-                            <label>Vector Storage</label>
-                            <span>ChromaDB (Local)</span>
-                        </div>
-                        <div class="stat-item">
-                            <label>Embedding Model</label>
-                            <span class="model-badge">all-MiniLM-L6-v2</span>
+                    <div class="card side-card">
+                        <h3>Coverage Alerts <span class="pill pill-green" id="alerts-count-pill">0</span></h3>
+                        <div id="alerts-mini-list" class="help-note">No coverage gaps or leave conflicts detected.</div>
+                    </div>
+                </aside>
+
+                <!-- Chat Panel -->
+                <div class="card chat-panel">
+                    <div class="chat-header">
+                        <div>
+                            <h2>CCL Offshore Schedule Assistant</h2>
+                            <p id="chat-subtitle">Manager view — showing times in US Eastern + IST equivalents</p>
                         </div>
                     </div>
 
-                    <button id="btn-reindex" class="btn-primary">
-                        <span id="btn-text">Refresh Database</span>
-                        <div class="spinner" id="btn-spinner"></div>
-                    </button>
-                    <p class="help-text">Click to sync and reload the latest schedule database updates.</p>
-                </div>
-
-                <div class="card glassmorphism info-card">
-                    <h4>How it works</h4>
-                    <ul class="steps-list">
-                        <li>
-                            <div class="step-num">1</div>
-                            <div class="step-content"><strong>Index</strong>: Excel rows are parsed, chunked by week, and embedded.</div>
-                        </li>
-                        <li>
-                            <div class="step-num">2</div>
-                            <div class="step-content"><strong>Search</strong>: Your English questions are converted into vectors and matched with the database.</div>
-                        </li>
-                        <li>
-                            <div class="step-num">3</div>
-                            <div class="step-content"><strong>Answer</strong>: Gemini reads the matched contexts and responds instantly.</div>
-                        </li>
-                    </ul>
-                </div>
-            </section>
-
-            <!-- Right Panel: Conversation -->
-            <section class="chat-panel card glassmorphism">
-                <div class="chat-header">
-                    <h2>CCL Offshore Assistant</h2>
-                    <p>Ask shift schedules, week offs, or team availability in plain English</p>
-                </div>
-
-                <!-- Chat Feed -->
-                <div class="chat-feed" id="chat-feed">
-                    <div class="message ai-message">
-                        <div class="msg-avatar">AI</div>
-                        <div class="msg-bubble">
-                            Hi! I am your CCL Offshore Roster AI assistant. I have indexed the active shift roster schedule. Ask me anything about shifts, week offs, or team availability!
+                    <div class="chat-feed" id="chat-feed">
+                        <div class="message ai-message">
+                            <div class="msg-avatar">AI</div>
+                            <div class="msg-bubble">
+                                Welcome to <strong>CCL Offshore Roster AI (FY2027)</strong>! I cover <strong>Dec 1, 2026 – Nov 30, 2027</strong> for our 6-member team (Akhil, Gopi, Nagesh, Rohit, Siva, Suraj). Ask me about live shift coverage, weekly/monthly working hours, PL &amp; CompOff balances, or US/India holiday schedules.
+                            </div>
                         </div>
                     </div>
+
+                    <div class="suggestions-bar">
+                        <button class="chip" onclick="useSuggestion('Who is working right now?')">Who is working now?</button>
+                        <button class="chip" onclick="useSuggestion('Show working hours for December')">December working hours</button>
+                        <button class="chip" onclick="useSuggestion('What is the PL and CompOff balance for everyone?')">PL &amp; CompOff balances</button>
+                        <button class="chip" onclick="useSuggestion('Who is working on Christmas?')">Christmas coverage</button>
+                        <button class="chip" onclick="useSuggestion('Show Week 1 schedule')">FY2027 Week 1</button>
+                        <button class="chip" onclick="useSuggestion('When is Suraj off?')">When is Suraj off?</button>
+                        <button class="chip" onclick="useSuggestion('Who is working on Diwali?')">Diwali coverage</button>
+                    </div>
+
+                    <form class="chat-input-area" id="chat-form">
+                        <input type="text" id="query-input" placeholder="Ask e.g. 'How many hours is Siva scheduled in January?' or 'Who covers Dec 25?'" required autocomplete="off">
+                        <button type="submit" class="btn-send" id="btn-send">Send</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===============================================================
+             TAB 2: WORKING HOURS ANALYTICS
+             =============================================================== -->
+        <section id="tab-hours" class="tab-panel">
+            <div class="card dashboard-card">
+                <div class="dash-toolbar">
+                    <div>
+                        <h2>Working Hours &amp; Workload Analytics</h2>
+                        <p>Deterministic calculation from FY2027 schedule (9h standard shift + automatic custom shift time parsing)</p>
+                    </div>
+                    <select id="hours-month-select" class="select-control" onchange="loadHoursAnalytics()">
+                        <option value="2026-12">December 2026 (FY27 M1)</option>
+                        <option value="">Full FY2027 (Dec 2026 – Nov 2027)</option>
+                    </select>
                 </div>
 
-                <!-- Query suggestion chips -->
-                <div class="suggestions-container">
-                    <span class="suggestions-title">Try asking:</span>
-                    <div class="suggestions">
-                        <button class="chip" onclick="useSuggestion('Who is working on the 4AM shift on April 13th?')">Who is working the 4AM shift on April 13th?</button>
-                        <button class="chip" onclick="useSuggestion('When is Siva off?')">When is Siva off?</button>
-                        <button class="chip" onclick="useSuggestion('Are there any comments or updates for Week 7?')">Are there any comments for Week 7?</button>
-                        <button class="chip" onclick="useSuggestion('Who is working on Wednesday, May 6th?')">Who is working on May 6th?</button>
+                <div class="kpi-row">
+                    <div class="kpi-card">
+                        <label>Total Team Hours</label>
+                        <div class="kpi-num" id="kpi-total-hours">--</div>
+                        <div class="kpi-sub" id="kpi-days-eval">-- days evaluated</div>
+                    </div>
+                    <div class="kpi-card">
+                        <label>Total Shifts Covered</label>
+                        <div class="kpi-num" id="kpi-total-shifts">--</div>
+                        <div class="kpi-sub">Across 6 active members</div>
+                    </div>
+                    <div class="kpi-card">
+                        <label>Avg Weekly Hours / Person</label>
+                        <div class="kpi-num" id="kpi-avg-weekly">--</div>
+                        <div class="kpi-sub">Standard 5 shifts = 45h/wk</div>
+                    </div>
+                    <div class="kpi-card">
+                        <label>Standard Shift</label>
+                        <div class="kpi-num">9h</div>
+                        <div class="kpi-sub">FY2027 Week 1 = Dec 1, 2026</div>
                     </div>
                 </div>
 
-                <!-- Chat Input Form -->
-                <form class="chat-input-area" id="chat-form">
-                    <input type="text" id="query-input" placeholder="e.g. Which shift is Gopi working on May 15?" required autocomplete="off">
-                    <button type="submit" id="btn-send">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M22 2L11 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                            <path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                    </button>
-                </form>
-            </section>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Role</th>
+                                <th>Total Shifts</th>
+                                <th>Total Hours</th>
+                                <th>Avg Hrs / Week</th>
+                                <th>Shift Mix (4AM / 1PM / 7PM)</th>
+                                <th>Weekend Shifts</th>
+                                <th>Holiday Shifts</th>
+                            </tr>
+                        </thead>
+                        <tbody id="hours-table-body">
+                            <tr><td colspan="8" class="empty-state">Loading working hours...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
 
-        </main>
+                <h3 class="section-subhead" id="weekly-breakdown-title" style="display:none;">Weekly Hours Breakdown</h3>
+                <div class="table-wrap" id="weekly-breakdown-wrap" style="display:none;">
+                    <table class="data-table">
+                        <thead id="weekly-table-head"></thead>
+                        <tbody id="weekly-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===============================================================
+             TAB 3: PL & COMPOFF TRACKER
+             =============================================================== -->
+        <section id="tab-leaves" class="tab-panel">
+            <div class="card dashboard-card">
+                <div class="dash-toolbar">
+                    <div>
+                        <h2>PL &amp; CompOff Balance Tracker (FY2027)</h2>
+                        <p>Tracks Paid Leave (PL) and Compensatory Off (CompOff) per team member from Excel <code>Leave_Tracker</code></p>
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Role</th>
+                                <th>PL Quota</th>
+                                <th>PL Used</th>
+                                <th>PL Planned</th>
+                                <th>PL Remaining</th>
+                                <th>CompOff Opening</th>
+                                <th>CompOff Earned</th>
+                                <th>CompOff Used</th>
+                                <th>CompOff Balance</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leaves-table-body">
+                            <tr><td colspan="10" class="empty-state">Loading PL &amp; CompOff balances...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3 class="section-subhead">Logged PL &amp; CompOff Entries</h3>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Employee</th>
+                                <th>Type</th>
+                                <th>Days</th>
+                                <th>Status</th>
+                                <th>Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leave-entries-body">
+                            <tr><td colspan="6" class="empty-state">No PL or CompOff entries logged yet. Add rows to the Leave_Tracker tab in CCL_Offshore_Roster_FY2027.xlsx and run sync.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===============================================================
+             TAB 4: FY2027 HOLIDAYS & COVERAGE
+             =============================================================== -->
+        <section id="tab-holidays" class="tab-panel">
+            <div class="card dashboard-card">
+                <div class="dash-toolbar">
+                    <div>
+                        <h2>FY2027 US &amp; India Holidays + Shift Coverage</h2>
+                        <p>Every public holiday from Dec 1, 2026 – Nov 30, 2027 paired with scheduled shift coverage</p>
+                    </div>
+                    <div class="filter-pills">
+                        <button class="filter-pill active" data-hfilter="ALL" onclick="setHolidayFilter('ALL')">All</button>
+                        <button class="filter-pill" data-hfilter="US" onclick="setHolidayFilter('US')">🇺🇸 US</button>
+                        <button class="filter-pill" data-hfilter="India" onclick="setHolidayFilter('India')">🇮🇳 India</button>
+                        <button class="filter-pill" data-hfilter="UPCOMING" onclick="setHolidayFilter('UPCOMING')">Upcoming Only</button>
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Day / Week</th>
+                                <th>Holiday</th>
+                                <th>Region</th>
+                                <th>4AM–1PM IST</th>
+                                <th>1PM–10PM IST</th>
+                                <th>7PM–4AM IST</th>
+                                <th>On Leave</th>
+                            </tr>
+                        </thead>
+                        <tbody id="holidays-table-body">
+                            <tr><td colspan="8" class="empty-state">Loading FY2027 holidays...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
     </div>
 
-    <!-- Script file -->
     <script>
+        let userTimezone = 'ET';
+        let currentUsTzLabel = 'EST';
+        let allHolidays = [];
+        let holidayFilter = 'ALL';
+        let tzInfoCache = null;
+
+        // =============================================================
+        // TABS & TIMEZONE TOGGLE
+        // =============================================================
+        function switchTab(tabName) {
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.tab === tabName);
+            });
+            document.querySelectorAll('.tab-panel').forEach(panel => {
+                panel.classList.toggle('active', panel.id === 'tab-' + tabName);
+            });
+            if (tabName === 'hours') loadHoursAnalytics();
+            if (tabName === 'leaves') loadLeavesAnalytics();
+            if (tabName === 'holidays') renderHolidaysTable();
+        }
+
+        function setTimezone(tz) {
+            userTimezone = tz;
+            document.getElementById('btn-et').classList.toggle('active', tz !== 'IST');
+            document.getElementById('btn-ist').classList.toggle('active', tz === 'IST');
+            document.getElementById('chat-subtitle').textContent = tz === 'IST'
+                ? 'Team view — showing shift times in IST with US Eastern equivalents'
+                : `Manager view — showing shift times in US Eastern (${currentUsTzLabel}) + IST equivalents`;
+            updateShiftReferenceCard();
+        }
+
+        function updateShiftReferenceCard() {
+            const badge = document.getElementById('ref-tz-badge');
+            const useIst = userTimezone === 'IST';
+            badge.textContent = useIst ? 'IST' : currentUsTzLabel;
+            if (!tzInfoCache) return;
+            const usTable = currentUsTzLabel === 'EDT' ? tzInfoCache.edt_shifts : tzInfoCache.est_shifts;
+            const istTable = tzInfoCache.ist_shifts;
+            if (useIst) {
+                document.getElementById('ref-4am').textContent = `${istTable['4AM_1PM'].label}  (${usTable['4AM_1PM'].short})`;
+                document.getElementById('ref-1pm').textContent = `${istTable['1PM_10PM'].label}  (${usTable['1PM_10PM'].short})`;
+                document.getElementById('ref-7pm').textContent = `${istTable['7PM_4AM'].label}  (${usTable['7PM_4AM'].short})`;
+            } else {
+                document.getElementById('ref-4am').textContent = `${usTable['4AM_1PM'].label}  (${istTable['4AM_1PM'].short})`;
+                document.getElementById('ref-1pm').textContent = `${usTable['1PM_10PM'].label}  (${istTable['1PM_10PM'].short})`;
+                document.getElementById('ref-7pm').textContent = `${usTable['7PM_4AM'].label}  (${istTable['7PM_4AM'].short})`;
+            }
+        }
+
+        // =============================================================
+        // LIVE STATUS, CLOCKS, COVERAGE & ALERTS
+        // =============================================================
+        async function fetchStatus(retry = 0) {
+            try {
+                const res = await fetch('/api/status');
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const data = await res.json();
+                if (data.status === 'ready') {
+                    document.getElementById('db-status-dot').className = 'status-dot online';
+                    document.getElementById('db-status-text').textContent = `${data.fiscal_year} Connected`;
+                    document.getElementById('stat-days').textContent = data.schedule_days || data.indexed_records;
+                    document.getElementById('stat-team').textContent = data.team_count || 6;
+                    if (data.us_tz_label) {
+                        currentUsTzLabel = data.us_tz_label;
+                        document.getElementById('et-label').textContent = currentUsTzLabel;
+                    }
+                    if (data.synced_at) {
+                        document.getElementById('sync-note').textContent = `Last synced: ${data.synced_at}`;
+                    }
+                } else {
+                    document.getElementById('db-status-dot').className = 'status-dot offline';
+                    document.getElementById('db-status-text').textContent = 'Database Error';
+                }
+            } catch (e) {
+                if (retry < 5) {
+                    document.getElementById('db-status-text').textContent = `Waking server (${retry + 1}/5)...`;
+                    setTimeout(() => fetchStatus(retry + 1), 3000);
+                } else {
+                    document.getElementById('db-status-dot').className = 'status-dot offline';
+                    document.getElementById('db-status-text').textContent = 'Offline';
+                }
+            }
+        }
+
+        async function fetchLiveCoverage() {
+            try {
+                const res = await fetch('/api/live-coverage');
+                if (!res.ok) return;
+                const d = await res.json();
+                currentUsTzLabel = d.us_tz_label || 'EST';
+                document.getElementById('et-label').textContent = currentUsTzLabel;
+                document.getElementById('clock-us').textContent = d.us_time;
+                document.getElementById('clock-ist').textContent = d.ist_time;
+                document.getElementById('clock-date').textContent = `Roster Date: ${d.roster_date}` + (d.holiday_today ? ` • 🎉 ${d.holiday_today.name}` : '');
+
+                const dutyText = d.overlap_on_duty
+                    ? `${d.on_duty_now}  (+ ${d.overlap_on_duty} overlap)`
+                    : d.on_duty_now;
+                document.getElementById('live-on-duty').textContent = dutyText;
+                document.getElementById('live-shift-window').textContent = `${d.active_shift_name}: ${d.active_shift_us} / ${d.active_shift_ist}`;
+                document.getElementById('live-next-people').textContent = d.next_shift_people;
+                document.getElementById('live-next-window').textContent = `${d.next_shift_name}: ${d.next_shift_us}`;
+                document.getElementById('live-weekoff-today').textContent = `Week Off: ${d.week_off_today}` + (d.on_leave_today && d.on_leave_today !== 'None' ? ` • Leave: ${d.on_leave_today}` : '');
+                updateShiftReferenceCard();
+            } catch (e) {
+                console.error('Live coverage error:', e);
+            }
+        }
+
+        async function fetchTimezoneInfo() {
+            try {
+                const res = await fetch('/api/timezone-info');
+                if (!res.ok) return;
+                tzInfoCache = await res.json();
+                currentUsTzLabel = tzInfoCache.current_us_tz || currentUsTzLabel;
+                updateShiftReferenceCard();
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        async function fetchAlerts() {
+            try {
+                const res = await fetch('/api/analytics/alerts?days=30');
+                if (!res.ok) return;
+                const data = await res.json();
+                const pill = document.getElementById('alerts-count-pill');
+                const bannerEl = document.getElementById('live-alerts-summary');
+                const listEl = document.getElementById('alerts-mini-list');
+
+                pill.textContent = data.alert_count;
+                if (data.alert_count === 0) {
+                    pill.className = 'pill pill-green';
+                    bannerEl.className = 'alert-badge-ok';
+                    bannerEl.textContent = '✓ All Shifts Covered';
+                    listEl.innerHTML = 'No uncovered shifts or leave conflicts in the next 30 days.';
+                } else {
+                    pill.className = 'pill pill-amber';
+                    bannerEl.className = 'alert-badge-warn';
+                    bannerEl.textContent = `⚠ ${data.alert_count} Alert(s) Found`;
+                    listEl.innerHTML = data.alerts.slice(0, 5).map(a =>
+                        `<div style="margin-bottom:6px;color:#fcd34d;">• <strong>${a.date}</strong>: ${a.message}</div>`
+                    ).join('');
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        // =============================================================
+        // WORKING HOURS ANALYTICS TAB
+        // =============================================================
+        let monthsPopulated = false;
+        async function loadHoursAnalytics() {
+            const select = document.getElementById('hours-month-select');
+            const month = select.value;
+            const url = month ? `/api/analytics/hours?month=${encodeURIComponent(month)}` : '/api/analytics/hours';
+            try {
+                const res = await fetch(url);
+                if (!res.ok) return;
+                const data = await res.json();
+
+                if (!monthsPopulated && data.available_months && data.available_months.length) {
+                    monthsPopulated = true;
+                    const currentVal = select.value;
+                    select.innerHTML = `<option value="">Full FY2027 (Dec 2026 – Nov 2027)</option>` +
+                        data.available_months.map(m => `<option value="${m}">${formatMonthLabel(m)}</option>`).join('');
+                    select.value = data.available_months.includes(currentVal) ? currentVal : data.available_months[0];
+                    if (select.value !== month) return loadHoursAnalytics();
+                }
+
+                const emps = data.employees || [];
+                const totalHours = emps.reduce((s, e) => s + e.total_hours, 0);
+                const totalShifts = emps.reduce((s, e) => s + e.total_shifts, 0);
+                const avgWk = emps.length ? (emps.reduce((s, e) => s + e.avg_weekly_hours, 0) / emps.length).toFixed(1) : '0';
+                const maxHrs = Math.max(...emps.map(e => e.total_hours), 1);
+
+                document.getElementById('kpi-total-hours').textContent = `${totalHours.toLocaleString()}h`;
+                document.getElementById('kpi-days-eval').textContent = `${data.days_evaluated} calendar days`;
+                document.getElementById('kpi-total-shifts').textContent = totalShifts.toLocaleString();
+                document.getElementById('kpi-avg-weekly').textContent = `${avgWk}h`;
+
+                document.getElementById('hours-table-body').innerHTML = emps.map(e => {
+                    const pct = Math.round((e.total_hours / maxHrs) * 100);
+                    const b = e.shift_breakdown || {};
+                    return `
+                        <tr>
+                            <td><strong>${e.employee}</strong></td>
+                            <td>${e.role}</td>
+                            <td>${e.total_shifts}</td>
+                            <td>
+                                <strong>${e.total_hours}h</strong>
+                                <span class="bar-track"><span class="bar-fill" style="width:${pct}%"></span></span>
+                            </td>
+                            <td><span class="pill pill-indigo">${e.avg_weekly_hours}h / wk</span></td>
+                            <td>${b['4AM_1PM'] || 0} / ${b['1PM_10PM'] || 0} / ${b['7PM_4AM'] || 0}</td>
+                            <td>${e.weekend_shifts}</td>
+                            <td>${e.holiday_shifts}</td>
+                        </tr>
+                    `;
+                }).join('');
+
+                // Weekly breakdown when filtered to a specific month
+                const wkWrap = document.getElementById('weekly-breakdown-wrap');
+                const wkTitle = document.getElementById('weekly-breakdown-title');
+                if (month && emps.length) {
+                    const weekSet = new Set();
+                    emps.forEach(e => Object.keys(e.weekly_hours || {}).forEach(w => weekSet.add(w)));
+                    const weeks = Array.from(weekSet).sort((a, b) => parseInt(a.replace(/\D/g, '')) - parseInt(b.replace(/\D/g, '')));
+                    wkTitle.style.display = 'block';
+                    wkWrap.style.display = 'block';
+                    document.getElementById('weekly-table-head').innerHTML =
+                        `<tr><th>Employee</th>${weeks.map(w => `<th>${w}</th>`).join('')}<th>Month Total</th></tr>`;
+                    document.getElementById('weekly-table-body').innerHTML = emps.map(e =>
+                        `<tr><td><strong>${e.employee}</strong></td>${weeks.map(w => `<td>${(e.weekly_hours || {})[w] || 0}h</td>`).join('')}<td><strong>${e.total_hours}h</strong></td></tr>`
+                    ).join('');
+                } else {
+                    wkTitle.style.display = 'none';
+                    wkWrap.style.display = 'none';
+                }
+            } catch (e) {
+                console.error('Hours analytics error:', e);
+            }
+        }
+
+        function formatMonthLabel(ym) {
+            const [y, m] = ym.split('-');
+            const names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            return `${names[parseInt(m, 10) - 1]} ${y}`;
+        }
+
+        // =============================================================
+        // LEAVES (PL & COMPOFF) TAB
+        // =============================================================
+        async function loadLeavesAnalytics() {
+            try {
+                const res = await fetch('/api/analytics/leaves');
+                if (!res.ok) return;
+                const data = await res.json();
+                const emps = data.employees || [];
+
+                document.getElementById('leaves-table-body').innerHTML = emps.map(e => `
+                    <tr>
+                        <td><strong>${e.employee}</strong></td>
+                        <td>${e.role}</td>
+                        <td>${e.pl_quota}d</td>
+                        <td>${e.pl_used}d</td>
+                        <td>${e.pl_planned}d</td>
+                        <td><span class="pill ${e.pl_remaining > 5 ? 'pill-green' : 'pill-amber'}">${e.pl_remaining}d</span></td>
+                        <td>${e.compoff_opening}d</td>
+                        <td>${e.compoff_earned}d</td>
+                        <td>${e.compoff_used}d</td>
+                        <td><span class="pill ${e.compoff_balance > 0 ? 'pill-cyan' : 'pill-indigo'}">${e.compoff_balance}d</span></td>
+                    </tr>
+                `).join('');
+
+                const entries = data.all_entries || [];
+                const body = document.getElementById('leave-entries-body');
+                if (!entries.length) {
+                    body.innerHTML = `<tr><td colspan="6" class="empty-state">No PL or CompOff entries logged yet. Add rows to the <strong>Leave_Tracker</strong> tab in <code>CCL_Offshore_Roster_FY2027.xlsx</code> and run sync.</td></tr>`;
+                } else {
+                    body.innerHTML = entries.map(en => {
+                        const tClass = en.type === 'PL' ? 'pill-rose' : (en.type.includes('Earned') ? 'pill-green' : 'pill-cyan');
+                        return `
+                            <tr>
+                                <td><strong>${en.date}</strong></td>
+                                <td>${en.employee}</td>
+                                <td><span class="pill ${tClass}">${en.type}</span></td>
+                                <td>${en.days}d</td>
+                                <td><span class="pill pill-indigo">${en.status}</span></td>
+                                <td>${en.notes || '—'}</td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+            } catch (e) {
+                console.error('Leaves error:', e);
+            }
+        }
+
+        // =============================================================
+        // HOLIDAYS TAB
+        // =============================================================
+        async function fetchHolidays() {
+            try {
+                const res = await fetch('/api/holidays');
+                if (!res.ok) return;
+                const data = await res.json();
+                allHolidays = data.holidays || [];
+                renderHolidaysTable();
+            } catch (e) {
+                console.error('Holidays error:', e);
+            }
+        }
+
+        function setHolidayFilter(f) {
+            holidayFilter = f;
+            document.querySelectorAll('.filter-pill').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.hfilter === f);
+            });
+            renderHolidaysTable();
+        }
+
+        function renderHolidaysTable() {
+            const tbody = document.getElementById('holidays-table-body');
+            const today = new Date().toISOString().slice(0, 10);
+            let list = allHolidays;
+            if (holidayFilter === 'US') list = list.filter(h => h.country === 'US' || h.country === 'Both');
+            else if (holidayFilter === 'India') list = list.filter(h => h.country === 'India' || h.country === 'Both');
+            else if (holidayFilter === 'UPCOMING') list = list.filter(h => h.date >= today);
+
+            if (!list.length) {
+                tbody.innerHTML = '<tr><td colspan="8" class="empty-state">No holidays match this filter.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = list.map(h => {
+                const flag = h.country === 'US' ? '🇺🇸 US' : (h.country === 'India' ? '🇮🇳 India' : '🌍 Both');
+                const pillCls = h.country === 'US' ? 'pill-indigo' : (h.country === 'India' ? 'pill-amber' : 'pill-rose');
+                return `
+                    <tr>
+                        <td><strong>${h.date}</strong></td>
+                        <td>${h.day || ''} <span style="color:var(--text-muted);font-size:0.78rem;">${h.fy_week || ''}</span></td>
+                        <td><strong>${h.name}</strong></td>
+                        <td><span class="pill ${pillCls}">${flag}</span></td>
+                        <td>${h.shift_4am_1pm || '—'}</td>
+                        <td>${h.shift_1pm_10pm || '—'}</td>
+                        <td>${h.shift_7pm_4am || '—'}</td>
+                        <td>${h.on_leave || '—'}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // =============================================================
+        // CHAT ASSISTANT LOGIC
+        // =============================================================
         const chatFeed = document.getElementById('chat-feed');
         const chatForm = document.getElementById('chat-form');
         const queryInput = document.getElementById('query-input');
-        const btnReindex = document.getElementById('btn-reindex');
-        const btnSpinner = document.getElementById('btn-spinner');
-        const btnText = document.getElementById('btn-text');
-        
-        // Fetch Database Status on Load with auto-retry for free tier wake-ups
-        async function fetchStatus(retryCount = 0) {
-            try {
-                const res = await fetch('/api/status');
-                if (!res.ok) throw new Error("HTTP error " + res.status);
-                const data = await res.json();
-                
-                if (data.status === 'ready') {
-                    document.getElementById('db-status-dot').className = 'badge-dot dot-online';
-                    document.getElementById('db-status-text').innerText = 'Database Connected';
-                    document.getElementById('stat-records').innerText = data.indexed_records;
-                    
-                    if (data.indexed_records === 0) {
-                        showSystemNotification("Warning: Vector database is empty. Click 'Re-Index Database' to populate it.");
-                    }
-                } else {
-                    document.getElementById('db-status-dot').className = 'badge-dot dot-offline';
-                    document.getElementById('db-status-text').innerText = 'Database Error';
-                    document.getElementById('stat-records').innerText = 'Error';
-                }
-            } catch (err) {
-                console.error(err);
-                if (retryCount < 8) {
-                    document.getElementById('db-status-dot').className = 'badge-dot dot-offline';
-                    document.getElementById('db-status-text').innerText = `Waking up server (${retryCount + 1}/8)...`;
-                    setTimeout(() => fetchStatus(retryCount + 1), 4000);
-                } else {
-                    document.getElementById('db-status-dot').className = 'badge-dot dot-offline';
-                    document.getElementById('db-status-text').innerText = 'Disconnected';
-                    document.getElementById('stat-records').innerText = 'Offline';
-                }
-            }
-        }
 
-        // Add Message to Feed
         function addMessage(sender, content, sources = null) {
-            const messageDiv = document.createElement('div');
-            messageDiv.className = `message ${sender}-message`;
-            
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message ${sender}-message`;
+
             const avatar = document.createElement('div');
             avatar.className = 'msg-avatar';
-            avatar.innerText = sender === 'user' ? 'U' : 'AI';
-            
+            avatar.textContent = sender === 'user' ? 'U' : 'AI';
+
             const bubble = document.createElement('div');
             bubble.className = 'msg-bubble';
-            
-            // Format linebreaks & bold markdown-ish text
-            let formattedContent = content
+            bubble.innerHTML = content
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
                 .replace(/\n/g, '<br>')
                 .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
                 .replace(/\*(.*?)\*/g, '<em>$1</em>');
-            
-            bubble.innerHTML = formattedContent;
-            
-            messageDiv.appendChild(avatar);
-            messageDiv.appendChild(bubble);
-            
-            // Add sources if present
+
             if (sources && sources.length > 0) {
-                const sourcesContainer = document.createElement('div');
-                sourcesContainer.className = 'sources-container';
-                
-                const sourcesTitle = document.createElement('div');
-                sourcesTitle.className = 'sources-title';
-                sourcesTitle.innerText = `Retrieved matching sources (${sources.length}):`;
-                sourcesContainer.appendChild(sourcesTitle);
-                
-                const chipsContainer = document.createElement('div');
-                chipsContainer.className = 'sources-chips';
-                
-                sources.forEach((src, idx) => {
+                const srcBox = document.createElement('div');
+                srcBox.className = 'sources-container';
+                srcBox.innerHTML = `<div class="sources-title">Verified Schedule Sources (${sources.length}):</div>`;
+                const chips = document.createElement('div');
+                chips.className = 'sources-chips';
+
+                sources.forEach(src => {
                     const chip = document.createElement('div');
                     chip.className = 'source-chip';
-                    chip.innerHTML = `<strong>${src.date}</strong> (${src.day}) - <em>${src.week}</em>`;
-                    
-                    // Add hover tooltip with the full chunk text
-                    const tooltip = document.createElement('div');
-                    tooltip.className = 'source-tooltip';
-                    tooltip.innerText = src.text;
-                    chip.appendChild(tooltip);
-                    
-                    chipsContainer.appendChild(chip);
+                    let hBadge = '';
+                    if (src.is_holiday && src.holiday_name) {
+                        const flag = src.holiday_country === 'US' ? '🇺🇸' : (src.holiday_country === 'India' ? '🇮🇳' : '🌍');
+                        hBadge = `<span class="holiday-badge">${flag} ${src.holiday_name}</span>`;
+                    }
+                    chip.innerHTML = `<strong>${src.date}</strong> (${src.day}) · ${src.week}${hBadge}`;
+
+                    const tip = document.createElement('div');
+                    tip.className = 'source-tooltip';
+                    tip.textContent = (src.is_holiday ? `🎉 ${src.holiday_name} (${src.holiday_country})\n\n` : '') + src.text;
+                    chip.appendChild(tip);
+                    chips.appendChild(chip);
                 });
-                
-                sourcesContainer.appendChild(chipsContainer);
-                bubble.appendChild(sourcesContainer);
+                srcBox.appendChild(chips);
+                bubble.appendChild(srcBox);
             }
-            
-            chatFeed.appendChild(messageDiv);
+
+            msgDiv.appendChild(avatar);
+            msgDiv.appendChild(bubble);
+            chatFeed.appendChild(msgDiv);
             chatFeed.scrollTop = chatFeed.scrollHeight;
         }
 
-        // Show system warning or message in chat
         function showSystemNotification(text) {
-            const notification = document.createElement('div');
-            notification.className = 'system-notification';
-            notification.innerText = text;
-            chatFeed.appendChild(notification);
+            const div = document.createElement('div');
+            div.className = 'system-notification';
+            div.textContent = text;
+            chatFeed.appendChild(div);
             chatFeed.scrollTop = chatFeed.scrollHeight;
         }
 
-        // Use Suggestion Chip
         function useSuggestion(text) {
             queryInput.value = text;
             queryInput.focus();
+            chatForm.requestSubmit();
         }
 
-        // Handle Query Submission
         chatForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-            const question = queryInput.value.strip ? queryInput.value.strip() : queryInput.value.trim();
+            const question = queryInput.value.trim();
             if (!question) return;
-            
-            // Add user message
+
             addMessage('user', question);
             queryInput.value = '';
-            
-            // Add AI Loading Indicator
-            const loaderDiv = document.createElement('div');
-            loaderDiv.className = 'message ai-message loading-message';
-            loaderDiv.id = 'ai-loader';
-            loaderDiv.innerHTML = `
-                <div class="msg-avatar">AI</div>
-                <div class="msg-bubble">
-                    <div class="typing-indicator">
-                        <span></span>
-                        <span></span>
-                        <span></span>
-                    </div>
-                </div>
-            `;
-            chatFeed.appendChild(loaderDiv);
+
+            const loader = document.createElement('div');
+            loader.className = 'message ai-message';
+            loader.id = 'ai-loader';
+            loader.innerHTML = `<div class="msg-avatar">AI</div><div class="msg-bubble"><div class="typing-indicator"><span></span><span></span><span></span></div></div>`;
+            chatFeed.appendChild(loader);
             chatFeed.scrollTop = chatFeed.scrollHeight;
-            
+
             try {
-                const response = await fetch('/api/query', {
+                const res = await fetch('/api/query', {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({ question })
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question, timezone: userTimezone }),
                 });
-                
-                // Remove loader
-                document.getElementById('ai-loader').remove();
-                
-                if (response.ok) {
-                    const data = await response.json();
+                document.getElementById('ai-loader')?.remove();
+                if (res.ok) {
+                    const data = await res.json();
                     addMessage('ai', data.answer, data.sources);
                 } else {
-                    const errData = await response.json();
-                    addMessage('ai', `Sorry, I encountered an error: ${errData.detail || 'Unknown Server Error'}`);
+                    const err = await res.json();
+                    addMessage('ai', `Error: ${err.detail || 'Server returned an error.'}`);
                 }
             } catch (err) {
-                console.error(err);
-                document.getElementById('ai-loader').remove();
-                addMessage('ai', 'Error connecting to the backend. Is the server running?');
+                document.getElementById('ai-loader')?.remove();
+                addMessage('ai', 'Could not connect to backend. Please confirm the server is running.');
             }
         });
 
-        // Handle Reindex Click
-        btnReindex.addEventListener('click', async () => {
-            btnSpinner.style.display = 'block';
-            btnText.innerText = 'Indexing...';
-            btnReindex.disabled = true;
-            
+        // Re-index button
+        document.getElementById('btn-reindex').addEventListener('click', async () => {
+            const btn = document.getElementById('btn-reindex');
+            const spinner = document.getElementById('btn-spinner');
+            const txt = document.getElementById('btn-text');
+            spinner.style.display = 'block';
+            txt.textContent = 'Refreshing FY2027...';
+            btn.disabled = true;
             try {
-                const response = await fetch('/api/reindex', {
-                    method: 'POST'
-                });
-                
-                if (response.ok) {
-                    const data = await response.json();
-                    showSystemNotification(`🎉 Database re-indexed successfully! Loaded ${data.count} entries.`);
+                const res = await fetch('/api/reindex', { method: 'POST' });
+                const data = await res.json();
+                if (res.ok) {
+                    showSystemNotification(`✓ ${data.message}`);
                     fetchStatus();
+                    fetchLiveCoverage();
+                    fetchAlerts();
+                    fetchHolidays();
                 } else {
-                    const errData = await response.json();
-                    showSystemNotification(`❌ Ingestion failed: ${errData.detail || 'Unknown Error'}`);
+                    showSystemNotification(`✗ Re-index failed: ${data.detail || 'Unknown error'}`);
                 }
-            } catch (err) {
-                console.error(err);
-                showSystemNotification('❌ Network error: Could not reach backend.');
+            } catch (e) {
+                showSystemNotification('✗ Network error while re-indexing.');
             } finally {
-                btnSpinner.style.display = 'none';
-                btnText.innerText = 'Re-Index Database';
-                btnReindex.disabled = false;
+                spinner.style.display = 'none';
+                txt.textContent = 'Refresh & Re-Index Database';
+                btn.disabled = false;
             }
         });
 
-        // Initialize status polling
+        // Initial boot
         fetchStatus();
-        setInterval(fetchStatus, 30000);
+        fetchTimezoneInfo();
+        fetchLiveCoverage();
+        fetchAlerts();
+        fetchHolidays();
+        setInterval(fetchLiveCoverage, 60000);
+        setInterval(fetchStatus, 60000);
     </script>
 </body>
 </html>
